@@ -72,4 +72,58 @@ public class NewsArticleController {
             return Result.error(500, "服务器内部错误");
         }
     }
+    
+    /**
+     * 新增新闻文章
+     * @param newsArticle 新闻文章
+     * @return 保存结果
+     */
+    @PostMapping
+    public Result<NewsArticle> saveNewsArticle(@RequestBody NewsArticle newsArticle) {
+        try {
+            NewsArticle saved = newsArticleService.saveNewsArticle(newsArticle);
+            return Result.success(saved);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Result.error(500, "保存失败");
+        }
+    }
+    
+    /**
+     * 更新新闻文章
+     * @param id 文章ID
+     * @param newsArticle 新闻文章
+     * @return 更新结果
+     */
+    @PutMapping("/{id}")
+    public Result<NewsArticle> updateNewsArticle(@PathVariable Long id, @RequestBody NewsArticle newsArticle) {
+        try {
+            newsArticle.setId(id);
+            NewsArticle updated = newsArticleService.updateNewsArticle(newsArticle);
+            return Result.success(updated);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Result.error(500, "更新失败");
+        }
+    }
+    
+    /**
+     * 删除新闻文章
+     * @param id 文章ID
+     * @return 删除结果
+     */
+    @DeleteMapping("/{id}")
+    public Result<Boolean> deleteNewsArticle(@PathVariable Long id) {
+        try {
+            boolean deleted = newsArticleService.deleteNewsArticle(id);
+            if (deleted) {
+                return Result.success(true);
+            } else {
+                return Result.error(404, "文章不存在");
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Result.error(500, "删除失败");
+        }
+    }
 }

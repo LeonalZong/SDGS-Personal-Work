@@ -8,11 +8,12 @@ export function get(url, params) {
   })
 }
 
-export function post(url, data) {
+export function post(url, data, config = {}) {
   return request({
     url,
     method: 'post',
     data,
+    ...config
   })
 }
 

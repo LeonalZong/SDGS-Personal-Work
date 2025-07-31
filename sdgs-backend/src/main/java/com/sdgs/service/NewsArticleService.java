@@ -5,6 +5,7 @@ import com.sdgs.mapper.NewsArticleMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -55,5 +56,41 @@ public class NewsArticleService {
         result.put("size", size);
         
         return result;
+    }
+    
+    /**
+     * 保存新闻文章
+     * @param newsArticle 新闻文章
+     * @return 保存后的新闻文章
+     */
+    public NewsArticle saveNewsArticle(NewsArticle newsArticle) {
+        if (newsArticle.getCreatedAt() == null) {
+            newsArticle.setCreatedAt(LocalDateTime.now());
+        }
+        if (newsArticle.getUpdatedAt() == null) {
+            newsArticle.setUpdatedAt(LocalDateTime.now());
+        }
+        newsArticleMapper.insert(newsArticle);
+        return newsArticle;
+    }
+    
+    /**
+     * 更新新闻文章
+     * @param newsArticle 新闻文章
+     * @return 更新后的新闻文章
+     */
+    public NewsArticle updateNewsArticle(NewsArticle newsArticle) {
+        newsArticle.setUpdatedAt(LocalDateTime.now());
+        newsArticleMapper.update(newsArticle);
+        return newsArticle;
+    }
+    
+    /**
+     * 删除新闻文章
+     * @param id 文章ID
+     * @return 是否删除成功
+     */
+    public boolean deleteNewsArticle(Long id) {
+        return newsArticleMapper.deleteById(id) > 0;
     }
 }

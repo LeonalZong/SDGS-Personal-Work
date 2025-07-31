@@ -1,9 +1,7 @@
 package com.sdgs.mapper;
 
 import com.sdgs.entity.NewsArticle;
-import org.apache.ibatis.annotations.Mapper;
-import org.apache.ibatis.annotations.Select;
-import org.apache.ibatis.annotations.Param;
+import org.apache.ibatis.annotations.*;
 
 import java.util.List;
 
@@ -49,4 +47,32 @@ public interface NewsArticleMapper {
      */
     @Select("SELECT COUNT(*) FROM news_articles")
     int countTotal();
+    
+    /**
+     * 插入新闻文章
+     * @param newsArticle 新闻文章
+     * @return 影响行数
+     */
+    @Insert("INSERT INTO news_articles (cover_image_url, cover_summary, main_title, sub_title, publish_time, content) " +
+            "VALUES (#{coverImageUrl}, #{coverSummary}, #{mainTitle}, #{subTitle}, #{publishTime}, #{content})")
+    @Options(useGeneratedKeys = true, keyProperty = "id")
+    int insert(NewsArticle newsArticle);
+    
+    /**
+     * 更新新闻文章
+     * @param newsArticle 新闻文章
+     * @return 影响行数
+     */
+    @Update("UPDATE news_articles SET cover_image_url = #{coverImageUrl}, cover_summary = #{coverSummary}, " +
+            "main_title = #{mainTitle}, sub_title = #{subTitle}, publish_time = #{publishTime}, " +
+            "content = #{content}, updated_at = CURRENT_TIMESTAMP WHERE id = #{id}")
+    int update(NewsArticle newsArticle);
+    
+    /**
+     * 删除新闻文章
+     * @param id 文章ID
+     * @return 影响行数
+     */
+    @Delete("DELETE FROM news_articles WHERE id = #{id}")
+    int deleteById(@Param("id") Long id);
 }
