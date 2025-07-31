@@ -76,7 +76,7 @@ const fetchArticleDetail = async () => {
     router.push('/news')
     return
   }
-  
+
   loading.value = true
   try {
     const data = await request.get(`/news/${articleId}`)
@@ -214,9 +214,20 @@ onMounted(() => {
 
 .content-text :deep(.content-image img) {
   max-width: 100%;
+  width: auto;
   height: auto;
   border-radius: 8px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.content-text :deep(img) {
+  max-width: 80%;
+  width: auto;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  display: block;
+  margin: 30px auto;
 }
 
 .content-text :deep(.image-caption) {
