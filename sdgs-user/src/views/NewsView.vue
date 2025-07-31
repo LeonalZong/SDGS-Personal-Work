@@ -16,7 +16,7 @@
 
         <!-- 新闻卡片网格 -->
         <div v-else class="news-grid">
-          <div v-for="article in newsData.articles" :key="article.id" class="news-card">
+          <div v-for="article in newsData.articles" :key="article.id" class="news-card" @click="goToDetail(article.id)">
             <!-- 封面图片 -->
             <div class="card-image">
               <img :src="article.coverImageUrl" :alt="article.mainTitle" @error="handleImageError" />
@@ -28,14 +28,11 @@
               <p v-if="article.subTitle" class="sub-title">{{ article.subTitle }}</p>
               <p class="summary">{{ article.coverSummary }}</p>
 
-              <!-- 底部时间和按钮区域 -->
+              <!-- 底部时间区域 -->
               <div class="card-footer">
                 <div class="publish-time">
                   {{ formatDate(article.publishTime) }}
                 </div>
-                <el-button type="primary" class="more-btn" @click="goToDetail(article.id)">
-                  详情
-                </el-button>
               </div>
             </div>
           </div>
@@ -142,9 +139,9 @@ onMounted(() => {
 }
 
 .container {
-  max-width: 1200px;
+  max-width: 1400px;
   margin: 0 auto;
-  padding: 0 20px;
+  padding: 0 80px;
 }
 
 .page-header h1 {
@@ -160,6 +157,10 @@ onMounted(() => {
 
 .news-content {
   padding: 60px 0;
+  max-width: 1400px;
+  margin: 0 auto;
+  padding-left: 80px;
+  padding-right: 80px;
 }
 
 .news-grid {
@@ -167,9 +168,6 @@ onMounted(() => {
   grid-template-columns: repeat(2, 1fr);
   gap: 35px;
   margin-bottom: 50px;
-  max-width: 1400px;
-  margin-left: auto;
-  margin-right: auto;
 }
 
 .news-card {
@@ -182,6 +180,7 @@ onMounted(() => {
   display: flex;
   flex-direction: column;
   border: 1px solid rgba(0, 0, 0, 0.05);
+  cursor: pointer;
 }
 
 .news-card:hover {
@@ -266,7 +265,7 @@ onMounted(() => {
 
 .card-footer {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
   margin-top: auto;
   padding-top: 10px;
@@ -276,20 +275,6 @@ onMounted(() => {
   font-size: 0.9rem;
   color: #adb5bd;
   font-weight: 500;
-}
-
-.more-btn {
-  border-radius: 25px;
-  padding: 10px 24px;
-  font-weight: 600;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  border: none;
-  transition: all 0.3s ease;
-}
-
-.more-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
 }
 
 .pagination-wrapper {
@@ -321,7 +306,7 @@ onMounted(() => {
   }
 
   .news-content {
-    padding: 40px 0;
+    padding: 40px;
   }
 
   .news-grid {
@@ -330,7 +315,7 @@ onMounted(() => {
   }
 
   .container {
-    padding: 0 15px;
+    padding: 0 40px;
   }
 
   .card-image {
@@ -353,6 +338,14 @@ onMounted(() => {
 
   .card-image {
     height: 180px;
+  }
+
+  .container {
+    padding: 0 25px;
+  }
+
+  .news-content {
+    padding: 30px 25px;
   }
 }
 </style>
