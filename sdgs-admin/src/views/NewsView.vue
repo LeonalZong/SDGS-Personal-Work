@@ -35,7 +35,8 @@
             @click="changePage(page)">{{ page }}</el-button>
           <span v-else class="ellipsis">...</span>
         </template>
-        <el-button type="text" :disabled="currentPage === totalPages" @click="changePage(currentPage + 1)">&gt;</el-button>
+        <el-button type="text" :disabled="currentPage === totalPages"
+          @click="changePage(currentPage + 1)">&gt;</el-button>
       </div>
     </div>
 
@@ -381,10 +382,10 @@ const handleBatchDelete = async () => {
   }
 }
 
-// 格式化时间：2025-07-29T20:08:07 -> 2025-07-29, 20:08:07
+// 格式化时间：2025-07-29T20:08:07 -> 2025-07-29
 const formatTime = (_, __, value) => {
   if (!value) return ''
-  return String(value).replace('T', ', ')
+  return String(value).split('T')[0]
 }
 </script>
 
