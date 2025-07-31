@@ -11,23 +11,12 @@
       </div>
     </div>
 
-    <el-table
-      :data="pagedList"
-      style="width: 100%"
-      @selection-change="handleSelectionChange"
-      @sort-change="handleSort"
-    >
+    <el-table :data="pagedList" style="width: 100%" @selection-change="handleSelectionChange" @sort-change="handleSort">
       <el-table-column type="selection" width="55" />
       <el-table-column prop="id" label="ID" width="80" />
       <el-table-column prop="mainTitle" label="主标题" sortable="custom" />
       <el-table-column prop="subTitle" label="副标题" sortable="custom" />
-      <el-table-column
-        prop="publishTime"
-        label="发布时间"
-        width="200"
-        :formatter="formatTime"
-        sortable="custom"
-      />
+      <el-table-column prop="publishTime" label="发布时间" width="200" :formatter="formatTime" sortable="custom" />
       <el-table-column label="操作" width="160">
         <template #default="{ row }">
           <el-button size="small" type="primary" @click="editRow(row)">修改</el-button>
@@ -40,17 +29,13 @@
     <div class="news-pagination">
       <div class="custom-pagination">
         <span class="pagination-info">第{{ currentPage }}页，共{{ totalPages }}页</span>
-        <el-button type="text" :disabled="currentPage===1" @click="changePage(currentPage-1)">&lt;</el-button>
+        <el-button type="text" :disabled="currentPage === 1" @click="changePage(currentPage - 1)">&lt;</el-button>
         <template v-for="page in pageList" :key="page">
-          <el-button
-            v-if="page!=='...'"
-            type="text"
-            :class="{ active: currentPage===page }"
-            @click="changePage(page)"
-          >{{ page }}</el-button>
+          <el-button v-if="page !== '...'" type="text" :class="{ active: currentPage === page }"
+            @click="changePage(page)">{{ page }}</el-button>
           <span v-else class="ellipsis">...</span>
         </template>
-        <el-button type="text" :disabled="currentPage===totalPages" @click="changePage(currentPage+1)">&gt;</el-button>
+        <el-button type="text" :disabled="currentPage === totalPages" @click="changePage(currentPage + 1)">&gt;</el-button>
       </div>
     </div>
 
@@ -65,14 +50,8 @@
         </el-form-item>
         <el-form-item label="封面图片" required>
           <div class="upload-container">
-            <el-upload
-              ref="uploadRef"
-              action="#"
-              :auto-upload="false"
-              :on-change="handleCoverImageChange"
-              :show-file-list="false"
-              accept="image/*"
-            >
+            <el-upload ref="uploadRef" action="#" :auto-upload="false" :on-change="handleCoverImageChange"
+              :show-file-list="false" accept="image/*">
               <el-button type="primary" :icon="Upload">选择图片</el-button>
             </el-upload>
             <div v-if="form.coverImageUrl" class="image-preview">
@@ -82,37 +61,22 @@
           </div>
         </el-form-item>
         <el-form-item label="封面简介" required>
-          <el-input
-            v-model="form.coverSummary"
-            type="textarea"
-            :rows="3"
-            placeholder="请输入封面简介"
-            maxlength="255"
-            show-word-limit
-          />
+          <el-input v-model="form.coverSummary" type="textarea" :rows="3" placeholder="请输入封面简介" maxlength="255"
+            show-word-limit />
         </el-form-item>
         <el-form-item label="发布时间" required>
-          <el-date-picker
-            v-model="form.publishTime"
-            type="date"
-            placeholder="选择发布日期"
-            format="YYYY-MM-DD"
-            value-format="YYYY-MM-DD"
-          />
+          <el-date-picker v-model="form.publishTime" type="date" placeholder="选择发布日期" format="YYYY-MM-DD"
+            value-format="YYYY-MM-DD" />
         </el-form-item>
         <el-form-item label="正文" required>
           <div class="quill-container">
-            <QuillEditor
-              v-model:content="form.content"
-              content-type="html"
-              :options="quillOptions"
-              style="height: 400px;"
-            />
+            <QuillEditor v-model:content="form.content" content-type="html" :options="quillOptions"
+              style="height: 400px;" />
           </div>
         </el-form-item>
       </el-form>
       <template #footer>
-        <el-button @click="dialogVisible=false">取消</el-button>
+        <el-button @click="dialogVisible = false">取消</el-button>
         <el-button type="primary" @click="saveForm" :loading="saving">保存</el-button>
       </template>
     </el-dialog>
@@ -153,9 +117,9 @@ const quillOptions = {
       ['bold', 'italic', 'underline', 'strike'],
       ['blockquote', 'code-block'],
       [{ 'header': 1 }, { 'header': 2 }],
-      [{ 'list': 'ordered'}, { 'list': 'bullet' }],
-      [{ 'script': 'sub'}, { 'script': 'super' }],
-      [{ 'indent': '-1'}, { 'indent': '+1' }],
+      [{ 'list': 'ordered' }, { 'list': 'bullet' }],
+      [{ 'script': 'sub' }, { 'script': 'super' }],
+      [{ 'indent': '-1' }, { 'indent': '+1' }],
       [{ 'direction': 'rtl' }],
       [{ 'size': ['small', false, 'large', 'huge'] }],
       [{ 'header': [1, 2, 3, 4, 5, 6, false] }],
@@ -293,7 +257,7 @@ const editRow = (row) => {
 // 封面图片上传处理
 const handleCoverImageChange = async (file) => {
   if (!file.raw) return
-  
+
   try {
     const url = await uploadImageToOss(file.raw)
     form.value.coverImageUrl = url
@@ -312,7 +276,7 @@ const removeCoverImage = () => {
 const uploadImageToOss = async (file) => {
   const formData = new FormData()
   formData.append('file', file)
-  
+
   try {
     const res = await post('/api/file/upload/image', formData, {
       headers: {
@@ -368,7 +332,7 @@ const saveForm = async () => {
       delete formData.id
       res = await post('/api/news', formData)
     }
-    
+
     if (res.code === 200) {
       ElMessage.success('保存成功')
       dialogVisible.value = false
@@ -437,7 +401,7 @@ const formatTime = (_, __, value) => {
   margin-bottom: 15px;
 }
 
-.left > * {
+.left>* {
   margin-right: 10px;
 }
 
