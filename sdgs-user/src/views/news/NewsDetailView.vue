@@ -9,21 +9,34 @@
         <img src="@/assets/arrow-icon.png" alt=">" class="separator">
         <router-link to="/news" class="breadcrumb-link">动态</router-link>
         <img src="@/assets/arrow-icon.png" alt=">" class="separator">
-        <span class="current">{{ article.title }}</span>
+        <span class="current">{{ article.title || '新闻详情' }}</span>
       </div>
 
-      <!-- 新闻头部信息 -->
-      <div class="news-header">
-        <h1 class="news-title">{{ article.title }}</h1>
-        <h2 class="news-subtitle">{{ article.subtitle }}</h2>
-        <div class="news-meta">
-          <span class="publish-time">{{ article.publishTime }}</span>
+      <!-- 加载状态 -->
+      <div v-if="loading" class="loading">
+        <p>正在加载中...</p>
+      </div>
+
+      <!-- 新闻内容 -->
+      <div v-else-if="article.id">
+        <!-- 新闻头部信息 -->
+        <div class="news-header">
+          <h1 class="news-title">{{ article.title }}</h1>
+          <h2 class="news-subtitle" v-if="article.subtitle">{{ article.subtitle }}</h2>
+          <div class="news-meta">
+            <span class="publish-time">{{ article.publishTime }}</span>
+          </div>
+        </div>
+
+        <!-- 新闻正文内容 -->
+        <div class="news-content">
+          <div class="content-text" v-html="article.content"></div>
         </div>
       </div>
 
-      <!-- 新闻正文内容 -->
-      <div class="news-content">
-        <div class="content-text" v-html="article.content"></div>
+      <!-- 文章不存在提示 -->
+      <div v-else class="not-found">
+        <p>文章不存在或已被删除</p>
       </div>
     </div>
   </div>
@@ -31,36 +44,60 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
+import request from '@/utils/request'
 
 const route = useRoute()
+const router = useRouter()
 const articleId = route.params.id
 
 // 文章数据
 const article = ref({
-  id: 1,
-  title: '行远惟豫寻洛学，心灯映宋启新程',
-  subtitle: '清华大学"思政实践"课程支队赴河南开展社会实践',
-  publishTime: '2024年7月30日',
-  content: `
-    <p>7月7日至11日，由清华大学人文学院党委副书记赵金刚老师带队，人文学院、日新书院"思政实践"课程支队联合河南大学宋文化研究院等单位，以"洛学寻根理询初心'——程文化与新时代青年精神适育研习营"为主题开展思政实践。两校共50余名师生，历时5天，走遍开封、洛阳、郑州3地，考察12处历史古迹、抗战纪念地、产研一线，组织8场学术讲座，深入探寻二程理学文化根脉，感悟传统文化在当代的创造性转化、创新性发展。</p>
-    
-    <div class="content-image">
-      <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iODAwIiBoZWlnaHQ9IjQwMCIgdmlld0JveD0iMCAwIDgwMCA0MDAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI4MDAiIGhlaWdodD0iNDAwIiBmaWxsPSIjRjNGNEY2Ii8+CjxwYXRoIGQ9Ik0zOTIgMTkxSDQwOFYyMDlIMzkyVjE5MVoiIGZpbGw9IiM5Q0E0QUYiLz4KPHN2ZyB4PSIzNjAiIHk9IjE3NSIgd2lkdGg9IjgwIiBoZWlnaHQ9IjUwIiB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9Im5vbmUiPgo8cGF0aCBkPSJNMTMgMTJIMTdMMTkgMTRWMjBIMTdWMTRIMTNWMTJaIiBmaWxsPSIjOUNBM0FGIi8+CjxwYXRoIGQ9Ik01IDEySDlMMTEgMTRWMjBIOVYxNEg1VjEyWiIgZmlsbD0iIzlDQTNBRiIvPgo8L3N2Zz4KPC9zdmc+" alt="支队成员在河南大学明伦校区合影" />
-      <p class="image-caption">支队成员在河南大学明伦校区合影</p>
-    </div>
-    
-    <p>此次实践活动意义深远，不仅让师生们深入了解了中华优秀传统文化的深厚底蕴，更是一次理论与实践相结合的生动课堂。通过实地考察和学术交流，参与者们对程朱理学有了更加深刻的理解，也进一步认识到传统文化在新时代的价值和意义。</p>
-    
-    <p>活动期间，师生们先后参观了河南大学明伦校区、洛阳白马寺、龙门石窟等历史文化遗址，深入感受中华文明的博大精深。同时，还举办了多场学术讲座，邀请知名学者分享程朱理学的思想精髓和当代价值。</p>
-    
-    <p>此次"思政实践"课程的成功开展，为大学生思想政治教育提供了新的思路和方法，体现了高校在传承和弘扬中华优秀传统文化方面的重要作用。</p>
-  `
+  id: null,
+  title: '',
+  subtitle: '',
+  publishTime: '',
+  content: ''
 })
 
+// 加载状态
+const loading = ref(false)
+
+// 格式化日期时间
+const formatDateTime = (dateTime) => {
+  if (!dateTime) return ''
+  const date = new Date(dateTime)
+  return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`
+}
+
+// 获取文章详情
+const fetchArticleDetail = async () => {
+  if (!articleId) {
+    router.push('/news')
+    return
+  }
+  
+  loading.value = true
+  try {
+    const data = await request.get(`/news/${articleId}`)
+    article.value = {
+      id: data.id,
+      title: data.mainTitle,
+      subtitle: data.subTitle || '',
+      publishTime: formatDateTime(data.publishTime),
+      content: data.content
+    }
+  } catch (error) {
+    console.error('获取文章详情失败:', error)
+    // 如果文章不存在，跳转到新闻列表页
+    router.push('/news')
+  } finally {
+    loading.value = false
+  }
+}
+
 onMounted(() => {
-  // 根据路由参数加载对应文章
-  console.log('加载文章ID:', articleId)
+  fetchArticleDetail()
 })
 </script>
 
@@ -237,5 +274,21 @@ onMounted(() => {
   .news-content {
     padding: 25px 15px;
   }
+}
+
+/* 加载状态样式 */
+.loading {
+  text-align: center;
+  padding: 60px 20px;
+  font-size: 1.1rem;
+  color: #666;
+}
+
+/* 文章不存在样式 */
+.not-found {
+  text-align: center;
+  padding: 60px 20px;
+  font-size: 1.1rem;
+  color: #999;
 }
 </style>
