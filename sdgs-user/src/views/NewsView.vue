@@ -1,69 +1,54 @@
 <template>
-  <div class="news">
+  <div class="news-view">
     <!-- 页面头部 -->
     <div class="page-header">
       <div class="container">
-        <h1>新闻资讯</h1>
-        <p>关注可持续发展的最新动态和进展</p>
+        <h1>动态资讯</h1>
+        <p>了解最新的可持续发展新闻动态</p>
       </div>
     </div>
 
-    <!-- 主要内容 -->
+    <!-- 新闻内容区域 -->
     <div class="news-content">
       <div class="container">
-        <!-- 筛选和搜索 -->
-        <div class="filter-section">
-          <div class="search-box">
-            <el-input
-              v-model="searchQuery"
-              placeholder="搜索新闻..."
-              prefix-icon="Search"
-              size="large"
-            />
-          </div>
-          <div class="category-tabs">
-            <el-button
-              v-for="category in categories"
-              :key="category.id"
-              :type="selectedCategory === category.id ? 'primary' : ''"
-              @click="selectedCategory = category.id"
-            >
-              {{ category.name }}
-            </el-button>
+        <!-- 加载状态 -->
+        <el-skeleton v-if="loading" :rows="8" animated />
+
+        <!-- 新闻卡片网格 -->
+        <div v-else class="news-grid">
+          <div v-for="article in newsData.articles" :key="article.id" class="news-card">
+            <!-- 封面图片 -->
+            <div class="card-image">
+              <img :src="article.coverImageUrl" :alt="article.mainTitle" @error="handleImageError" />
+            </div>
+
+            <!-- 卡片内容 -->
+            <div class="card-content">
+              <h3 class="main-title">{{ article.mainTitle }}</h3>
+              <p v-if="article.subTitle" class="sub-title">{{ article.subTitle }}</p>
+              <p class="summary">{{ article.coverSummary }}</p>
+
+              <!-- 底部时间和按钮区域 -->
+              <div class="card-footer">
+                <div class="publish-time">
+                  {{ formatDate(article.publishTime) }}
+                </div>
+                <el-button type="primary" class="more-btn" @click="goToDetail(article.id)">
+                  详情
+                </el-button>
+              </div>
+            </div>
           </div>
         </div>
 
-        <!-- 新闻列表 -->
-        <div class="news-list">
-          <div
-            v-for="article in filteredNews"
-            :key="article.id"
-            class="news-card"
-            @click="openNews(article)"
-          >
-            <div class="news-image">
-              <img :src="article.image" :alt="article.title" />
-              <div class="news-category">{{ article.category }}</div>
-            </div>
-            <div class="news-content-area">
-              <h3>{{ article.title }}</h3>
-              <p class="news-summary">{{ article.summary }}</p>
-              <div class="news-meta">
-                <span class="news-date">{{ article.date }}</span>
-                <span class="news-source">{{ article.source }}</span>
-                <span class="news-read-time">{{ article.readTime }} 分钟阅读</span>
-              </div>
-              <div class="news-tags">
-                <span
-                  v-for="tag in article.tags"
-                  :key="tag"
-                  class="news-tag"
-                >
-                  #{{ tag }}
-                </span>
-              </div>
-            </div>
-          </div>
+        <!-- 空状态 -->
+        <el-empty v-if="!loading && newsData.articles.length === 0" description="暂无新闻数据" />
+
+        <!-- 分页器 -->
+        <div v-if="!loading && newsData.total > 0" class="pagination-wrapper">
+          <el-pagination v-model:current-page="currentPage" :page-size="pageSize" :total="newsData.total"
+            layout="total, prev, pager, next, jumper" :hide-on-single-page="false" background
+            @current-change="handlePageChange" />
         </div>
       </div>
     </div>
@@ -71,146 +56,105 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
+import request from '@/utils/request'
 
-const $router = useRouter()
+const router = useRouter()
 
 // 响应式数据
-const searchQuery = ref('')
-const selectedCategory = ref('all')
-
-// 分类数据
-const categories = ref([
-  { id: 'all', name: '全部' },
-  { id: 'climate', name: '气候行动' },
-  { id: 'education', name: '教育发展' },
-  { id: 'health', name: '健康福祉' },
-  { id: 'economy', name: '经济发展' },
-  { id: 'environment', name: '环境保护' }
-])
-
-// 新闻数据
-const newsData = ref([
-  {
-    id: 1,
-    title: '联合国发布2024年可持续发展目标进展报告',
-    summary: '报告显示全球在减贫、教育、健康等领域取得显著进展，但气候变化仍是最大挑战。',
-    category: '全部',
-    categoryId: 'all',
-    date: '2024-03-10',
-    source: '联合国官网',
-    readTime: 5,
-    image: '/images/news1.jpg',
-    tags: ['SDG报告', '全球进展', '联合国']
-  },
-  {
-    id: 2,
-    title: '全球气候峰会达成新的减排协议',
-    summary: '195个国家承诺在2030年前将碳排放量减少50%，加速向清洁能源转型。',
-    category: '气候行动',
-    categoryId: 'climate',
-    date: '2024-03-08',
-    source: 'Climate News',
-    readTime: 8,
-    image: '/images/news2.jpg',
-    tags: ['气候变化', '减排', '清洁能源']
-  },
-  {
-    id: 3,
-    title: '数字教育平台助力全球教育公平',
-    summary: '新兴的在线教育技术正在帮助发展中国家的儿童获得优质教育资源。',
-    category: '教育发展',
-    categoryId: 'education',
-    date: '2024-03-05',
-    source: 'Education Today',
-    readTime: 6,
-    image: '/images/news3.jpg',
-    tags: ['数字教育', '教育公平', '技术创新']
-  },
-  {
-    id: 4,
-    title: '全球疫苗接种计划显著改善儿童健康',
-    summary: '世界卫生组织报告显示，全球儿童疫苗接种率达到历史新高。',
-    category: '健康福祉',
-    categoryId: 'health',
-    date: '2024-03-03',
-    source: 'WHO',
-    readTime: 4,
-    image: '/images/news4.jpg',
-    tags: ['疫苗接种', '儿童健康', 'WHO']
-  },
-  {
-    id: 5,
-    title: '绿色金融推动可持续经济发展',
-    summary: '越来越多的金融机构将ESG因素纳入投资决策，推动经济向可持续方向发展。',
-    category: '经济发展',
-    categoryId: 'economy',
-    date: '2024-03-01',
-    source: 'Finance Weekly',
-    readTime: 7,
-    image: '/images/news5.jpg',
-    tags: ['绿色金融', 'ESG', '可持续投资']
-  }
-])
-
-// 计算属性：过滤后的新闻
-const filteredNews = computed(() => {
-  let filtered = newsData.value
-
-  // 按分类筛选
-  if (selectedCategory.value !== 'all') {
-    filtered = filtered.filter(news => news.categoryId === selectedCategory.value)
-  }
-
-  // 按搜索关键词筛选
-  if (searchQuery.value) {
-    const query = searchQuery.value.toLowerCase()
-    filtered = filtered.filter(news =>
-      news.title.toLowerCase().includes(query) ||
-      news.summary.toLowerCase().includes(query) ||
-      news.tags.some(tag => tag.toLowerCase().includes(query))
-    )
-  }
-
-  return filtered
+const loading = ref(false)
+const currentPage = ref(1)
+const pageSize = ref(4)
+const newsData = ref({
+  articles: [],
+  total: 0,
+  totalPages: 0,
+  currentPage: 1,
+  size: 4
 })
 
-// 方法
-const openNews = (article) => {
-  // 跳转到新闻详情页
-  $router.push(`/news/${article.id}`)
+// 获取新闻数据
+const fetchNewsData = async (page = 1) => {
+  try {
+    loading.value = true
+    const data = await request.get('/news/page', {
+      params: {
+        page,
+        size: pageSize.value
+      }
+    })
+
+    newsData.value = data
+    currentPage.value = page
+  } catch (error) {
+    console.error('获取新闻数据失败:', error)
+    ElMessage.error('获取新闻数据失败，请稍后重试')
+  } finally {
+    loading.value = false
+  }
 }
+
+// 处理页码变化
+const handlePageChange = (page) => {
+  fetchNewsData(page)
+}
+
+// 跳转到详情页
+const goToDetail = (id) => {
+  router.push(`/news/${id}`)
+}
+
+// 格式化日期
+const formatDate = (dateString) => {
+  if (!dateString) return ''
+  const date = new Date(dateString)
+  return date.toLocaleDateString('zh-CN', {
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  })
+}
+
+// 处理图片加载错误
+const handleImageError = (event) => {
+  event.target.src = 'https://via.placeholder.com/400x250?text=图片加载失败'
+}
+
+// 组件挂载时获取数据
+onMounted(() => {
+  fetchNewsData()
+})
 </script>
 
 <style scoped>
-.news {
+.news-view {
   min-height: 100vh;
-  background-color: #f8f9fa;
+  background-color: #f5f7fa;
 }
 
 .page-header {
-  background: linear-gradient(135deg, #059669 0%, #047857 100%);
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   color: white;
-  padding: 60px 0;
+  padding: 80px 0 60px;
   text-align: center;
 }
 
 .container {
-  max-width: 1400px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 0 20px;
 }
 
 .page-header h1 {
-  font-size: 3rem;
+  font-size: 2.5rem;
   margin-bottom: 1rem;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .page-header p {
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   opacity: 0.9;
 }
 
@@ -218,135 +162,197 @@ const openNews = (article) => {
   padding: 60px 0;
 }
 
-.filter-section {
-  margin-bottom: 40px;
-}
-
-.search-box {
-  text-align: center;
-  margin-bottom: 20px;
-}
-
-.search-box .el-input {
-  max-width: 400px;
-}
-
-.category-tabs {
-  display: flex;
-  justify-content: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-
-.news-list {
+.news-grid {
   display: grid;
-  gap: 30px;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 35px;
+  margin-bottom: 50px;
+  max-width: 1400px;
+  margin-left: auto;
+  margin-right: auto;
 }
 
 .news-card {
   background: white;
   border-radius: 16px;
   overflow: hidden;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
-  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  transition: all 0.4s ease;
+  height: 100%;
   display: flex;
-  gap: 24px;
+  flex-direction: column;
+  border: 1px solid rgba(0, 0, 0, 0.05);
 }
 
 .news-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.15);
+  transform: translateY(-10px);
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+  border-color: rgba(102, 126, 234, 0.1);
 }
 
-.news-image {
+.card-image {
+  height: 220px;
+  overflow: hidden;
   position: relative;
-  width: 300px;
-  height: 200px;
-  flex-shrink: 0;
 }
 
-.news-image img {
+.card-image::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.05) 100%);
+  pointer-events: none;
+}
+
+.card-image img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  transition: transform 0.3s ease;
 }
 
-.news-category {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  background: rgba(0, 0, 0, 0.8);
-  color: white;
-  padding: 4px 12px;
-  border-radius: 20px;
-  font-size: 0.8rem;
+.news-card:hover .card-image img {
+  transform: scale(1.05);
 }
 
-.news-content-area {
+.card-content {
+  padding: 25px;
   flex: 1;
-  padding: 24px;
   display: flex;
   flex-direction: column;
 }
 
-.news-content-area h3 {
-  font-size: 1.4rem;
-  font-weight: 600;
-  margin-bottom: 12px;
-  color: #333;
+.main-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #2c3e50;
+  margin-bottom: 10px;
   line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  overflow: hidden;
 }
 
-.news-summary {
-  color: #666;
-  line-height: 1.6;
-  margin-bottom: 16px;
-  flex: 1;
-}
-
-.news-meta {
-  display: flex;
-  gap: 16px;
+.sub-title {
+  font-size: 1rem;
+  color: #667eea;
   margin-bottom: 12px;
-  font-size: 0.9rem;
-  color: #999;
-  flex-wrap: wrap;
+  line-height: 1.4;
+  font-weight: 500;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  line-clamp: 1;
+  overflow: hidden;
 }
 
-.news-tags {
+.summary {
+  color: #6c757d;
+  line-height: 1.7;
+  margin-bottom: 20px;
+  flex: 1;
+  font-size: 0.95rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  line-clamp: 3;
+  overflow: hidden;
+}
+
+.card-footer {
   display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  padding-top: 10px;
 }
 
-.news-tag {
-  background: #f0f9ff;
-  color: #0369a1;
-  padding: 4px 8px;
-  border-radius: 12px;
-  font-size: 0.8rem;
+.publish-time {
+  font-size: 0.9rem;
+  color: #adb5bd;
+  font-weight: 500;
+}
+
+.more-btn {
+  border-radius: 25px;
+  padding: 10px 24px;
+  font-weight: 600;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  border: none;
+  transition: all 0.3s ease;
+}
+
+.more-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+}
+
+.pagination-wrapper {
+  display: flex;
+  justify-content: center;
+  margin-top: 40px;
+  padding: 20px 0;
+}
+
+.pagination-wrapper .el-pagination {
+  padding: 10px 0;
 }
 
 /* 响应式设计 */
+@media (max-width: 1200px) {
+  .news-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 25px;
+  }
+}
+
 @media (max-width: 768px) {
+  .page-header {
+    padding: 60px 0 40px;
+  }
+
   .page-header h1 {
     font-size: 2rem;
   }
-  
-  .news-card {
-    flex-direction: column;
+
+  .news-content {
+    padding: 40px 0;
   }
-  
-  .news-image {
-    width: 100%;
+
+  .news-grid {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+
+  .container {
+    padding: 0 15px;
+  }
+
+  .card-image {
     height: 200px;
   }
-  
-  .category-tabs {
-    justify-content: flex-start;
-    overflow-x: auto;
-    padding-bottom: 10px;
+}
+
+@media (max-width: 480px) {
+  .page-header h1 {
+    font-size: 1.8rem;
+  }
+
+  .card-content {
+    padding: 20px;
+  }
+
+  .main-title {
+    font-size: 1.1rem;
+  }
+
+  .card-image {
+    height: 180px;
   }
 }
-</style> 
+</style>

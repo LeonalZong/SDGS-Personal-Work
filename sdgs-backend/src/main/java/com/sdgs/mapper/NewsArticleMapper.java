@@ -31,4 +31,22 @@ public interface NewsArticleMapper {
             "publish_time, content, created_at, updated_at " +
             "FROM news_articles ORDER BY publish_time DESC")
     List<NewsArticle> findAll();
+    
+    /**
+     * 分页查询新闻文章列表
+     * @param offset 偏移量
+     * @param limit 每页数量
+     * @return 新闻文章列表
+     */
+    @Select("SELECT id, cover_image_url, cover_summary, main_title, sub_title, " +
+            "publish_time, content, created_at, updated_at " +
+            "FROM news_articles ORDER BY publish_time DESC LIMIT #{limit} OFFSET #{offset}")
+    List<NewsArticle> findByPage(@Param("offset") int offset, @Param("limit") int limit);
+    
+    /**
+     * 查询新闻文章总数
+     * @return 总数
+     */
+    @Select("SELECT COUNT(*) FROM news_articles")
+    int countTotal();
 }

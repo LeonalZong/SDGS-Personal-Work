@@ -7,6 +7,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * 新闻文章控制器
@@ -47,6 +48,25 @@ public class NewsArticleController {
         try {
             List<NewsArticle> articles = newsArticleService.getAllNewsArticles();
             return Result.success(articles);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return Result.error(500, "服务器内部错误");
+        }
+    }
+    
+    /**
+     * 分页查询新闻文章列表
+     * @param page 页码（从1开始）
+     * @param size 每页数量，默认4
+     * @return 分页结果
+     */
+    @GetMapping("/page")
+    public Result<Map<String, Object>> getNewsArticlesByPage(
+            @RequestParam(defaultValue = "1") int page,
+            @RequestParam(defaultValue = "4") int size) {
+        try {
+            Map<String, Object> result = newsArticleService.getNewsArticlesByPage(page, size);
+            return Result.success(result);
         } catch (Exception e) {
             e.printStackTrace();
             return Result.error(500, "服务器内部错误");
