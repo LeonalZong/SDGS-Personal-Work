@@ -42,7 +42,7 @@
         <!-- 食品奖项模块 -->
         <div v-if="cat.type === 'slider'" class="carousel-wrapper food-award-carousel">
 
-          <el-carousel ref="foodCarousel" arrow="always" indicator-position="none" :autoplay="false" height="500px"
+          <el-carousel ref="foodCarousel" arrow="always" indicator-position="none" :autoplay="false" height="630px"
             @change="handleCarouselChange('food', $event)">
             <el-carousel-item v-for="(item, i) in cat.items" :key="item.id">
               <div class="project-card food-card">
@@ -224,7 +224,7 @@ onMounted(async () => {
 
 .food-card {
   padding: 25px 25px 60px 25px;
-  height: 450px;
+  height: 580px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -233,11 +233,12 @@ onMounted(async () => {
 
 .food-img {
   width: 85%;
-  height: 280px;
-  object-fit: cover;
+  height: 400px;
+  max-height: 400px;
+  object-fit: contain;
   object-position: center;
   display: block;
-  margin: 0 auto 20px auto;
+  margin: 5px auto 20px auto;
   border-radius: 15px;
 }
 
@@ -262,7 +263,7 @@ onMounted(async () => {
 .food-title {
   font-weight: bold;
   font-size: 1.2rem;
-  margin-bottom: 20px;
+  margin-bottom: 10px;
   color: #1e88e5;
   letter-spacing: 0.5px;
 }
@@ -311,17 +312,17 @@ onMounted(async () => {
 
 .food-award-carousel .el-carousel__container {
   overflow: visible !important;
-  height: 500px !important;
+  height: 630px !important;
 }
 
 .food-award-carousel .el-carousel__item {
   overflow: visible !important;
-  height: 500px !important;
+  height: 630px !important;
 }
 
 .food-award-carousel {
   padding-bottom: 40px;
-  height: 540px;
+  height: 670px;
 }
 
 .member-block {
@@ -363,24 +364,25 @@ onMounted(async () => {
 
   .food-card {
     padding: 20px 20px 50px 20px;
-    height: 360px;
+    height: 480px;
   }
 
   .food-award-carousel {
-    height: 400px;
+    height: 520px;
   }
 
   .food-award-carousel .el-carousel__container {
-    height: 380px !important;
+    height: 500px !important;
   }
 
   .food-award-carousel .el-carousel__item {
-    height: 380px !important;
+    height: 500px !important;
   }
 
   .food-img {
     width: 85%;
-    height: 220px;
+    height: 320px;
+    max-height: 320px;
   }
 }
 
@@ -412,24 +414,25 @@ onMounted(async () => {
 
   .food-card {
     padding: 15px 15px 45px 15px;
-    height: 300px;
+    height: 420px;
   }
 
   .food-award-carousel {
-    height: 340px;
+    height: 460px;
   }
 
   .food-award-carousel .el-carousel__container {
-    height: 320px !important;
+    height: 440px !important;
   }
 
   .food-award-carousel .el-carousel__item {
-    height: 320px !important;
+    height: 440px !important;
   }
 
   .food-img {
     width: 90%;
-    height: 180px;
+    height: 280px;
+    max-height: 280px;
   }
 }
 </style>
