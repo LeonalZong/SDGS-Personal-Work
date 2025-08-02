@@ -13,8 +13,8 @@ public class WebMvcConfig implements WebMvcConfigurer {
         registry.addMapping("/**")
                 // 允许任何来源，但在生产环境中应指定具体域名
                 .allowedOriginPatterns("*")
-                // 允许的方法
-                .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                // 只允许GET和OPTIONS方法，与Spring Security配置保持一致
+                .allowedMethods("GET", "OPTIONS")
                 // 允许携带凭证（如 cookie）
                 .allowCredentials(true)
                 // 预检请求的有效期

@@ -7,9 +7,20 @@ const service = axios.create({
   timeout: 10000,
 })
 
-// 2. 请求拦截器
+// 2. 请求拦截器 - 限制只允许GET请求
 service.interceptors.request.use(
   (config) => {
+    // 强制限制只允许GET请求
+    if (config.method && config.method.toLowerCase() !== 'get') {
+      console.error('Access denied: Only GET requests are allowed')
+      ElMessage({
+        message: '访问被拒绝：该项目只允许GET请求',
+        type: 'error',
+        duration: 5 * 1000,
+      })
+      return Promise.reject(new Error('Only GET requests are allowed'))
+    }
+
     // 用户端为公开访问，无需在此处添加 Token
     return config
   },
@@ -46,5 +57,9 @@ service.interceptors.response.use(
   },
 )
 
-// 4. 导出 axios 实例
-export default service
+// 4. 只导出GET请求方法的封装实例
+const request = {
+  get: (url, config) => service.get(url, config),
+}
+
+export default request

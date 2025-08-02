@@ -54,7 +54,6 @@ const closeMenu = () => {
             <router-link to="/news" class="nav-link" @click="closeMenu">动态</router-link>
             <router-link to="/about" class="nav-link" @click="closeMenu">关于我们</router-link>
             <router-link to="/join-us" class="nav-link" @click="closeMenu">加入我们</router-link>
-            <router-link to="/test-oss" class="nav-link test-btn" @click="closeMenu">OSS测试</router-link>
           </div>
 
           <!-- 移动端菜单按钮 -->
@@ -294,21 +293,6 @@ const closeMenu = () => {
     font-size: 20px;
     font-weight: 700;
   }
-}
-
-.test-btn {
-  background: linear-gradient(135deg, #f59e0b, #d97706);
-  color: white !important;
-  padding: 8px 16px;
-  border-radius: var(--radius-md);
-  font-weight: 600;
-  box-shadow: var(--shadow-sm);
-}
-
-.test-btn:hover {
-  background: linear-gradient(135deg, #d97706, #b45309) !important;
-  transform: translateY(-1px);
-  box-shadow: var(--shadow-md);
 }
 
 .nav-toggle {
