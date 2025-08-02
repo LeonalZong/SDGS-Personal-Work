@@ -8,11 +8,12 @@ export function get(url, params) {
   })
 }
 
-export function post(url, data) {
+export function post(url, data, config = {}) {
   return request({
     url,
     method: 'post',
     data,
+    ...config,
   })
 }
 
@@ -140,7 +141,6 @@ export function updateAboutMoreSection(id, data) {
 export function deleteAboutMoreSection(id) {
   return del(`/api/about-more/admin/sections/${id}`)
 }
-
 
 // 获取页面配置
 export function getAboutMoreConfig() {

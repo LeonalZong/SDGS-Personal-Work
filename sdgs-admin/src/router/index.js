@@ -5,11 +5,6 @@ const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
     {
-      path: '/login',
-      name: 'login',
-      component: () => import('../views/LoginView.vue'),
-    },
-    {
       path: '/',
       component: Layout,
       redirect: '/home',
@@ -45,9 +40,9 @@ const router = createRouter({
           component: () => import('../views/roundtable/ManageView.vue'),
         },
         {
-          path: 'updates',
-          name: 'updates',
-          component: () => import('../views/UpdatesView.vue'),
+          path: 'news',
+          name: 'news',
+          component: () => import('../views/NewsView.vue'),
         },
         {
           path: 'about',
