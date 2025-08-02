@@ -158,14 +158,18 @@ onMounted(async () => {
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
 }
 
+
+
 .banner-title {
   position: absolute;
-  bottom: 40px;
-  left: 80px;
+  top: 50%;
+  left: 20%;
+  transform: translateY(-50%);
   color: white;
-  font-size: 2.5rem;
+  font-size: clamp(2rem, 4vw, 3.5rem);
   font-weight: 700;
   letter-spacing: 1px;
+  text-align: left;
 }
 
 /* 通用 section */
@@ -216,10 +220,11 @@ onMounted(async () => {
 }
 
 .job-card {
-  height: 380px;
+  height: 300px;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
+  padding-top: 40px;
 }
 
 .food-card {
@@ -227,7 +232,7 @@ onMounted(async () => {
   height: 580px;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   overflow: hidden;
 }
 
@@ -263,7 +268,7 @@ onMounted(async () => {
 .food-title {
   font-weight: bold;
   font-size: 1.2rem;
-  margin-bottom: 10px;
+  margin-bottom: 20px;
   color: #1e88e5;
   letter-spacing: 0.5px;
 }
@@ -296,7 +301,7 @@ onMounted(async () => {
 
 .project-indicators {
   position: absolute;
-  bottom: 10px;
+  bottom: 20px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 10;
@@ -304,7 +309,7 @@ onMounted(async () => {
 
 .food-indicators {
   position: absolute;
-  bottom: -25px;
+  bottom: 20px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 10;
@@ -335,6 +340,15 @@ onMounted(async () => {
   transform: translateY(-50%) !important;
 }
 
+:deep(.el-carousel__arrow--left) {
+  left: 0px !important; 
+}
+
+:deep(.el-carousel__arrow--right) {
+  right: 0px !important;
+}
+
+
 @media (max-width: 768px) {
 
   .section-container,
@@ -347,11 +361,7 @@ onMounted(async () => {
     text-align: center;
   }
 
-  .banner-title {
-    font-size: 1.8rem;
-    bottom: 30px;
-    left: 40px;
-  }
+
 
   .project-card {
     padding: 20px;
@@ -397,11 +407,6 @@ onMounted(async () => {
     font-size: 1.5rem;
   }
 
-  .banner-title {
-    font-size: 1.4rem;
-    bottom: 20px;
-    left: 25px;
-  }
 
   .project-card {
     padding: 15px;
@@ -435,4 +440,7 @@ onMounted(async () => {
     max-height: 280px;
   }
 }
+
+
+
 </style>
