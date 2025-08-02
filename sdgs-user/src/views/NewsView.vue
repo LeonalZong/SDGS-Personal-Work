@@ -116,7 +116,11 @@ const formatDate = (dateString) => {
 
 // 处理图片加载错误
 const handleImageError = (event) => {
-  event.target.src = 'https://via.placeholder.com/400x250?text=图片加载失败'
+  // 使用一个简单的 base64 编码的占位符图片，避免网络请求
+  event.target.src = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjI1MCIgdmlld0JveD0iMCAwIDQwMCAyNTAiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxyZWN0IHdpZHRoPSI0MDAiIGhlaWdodD0iMjUwIiBmaWxsPSIjRjVGN0ZBIi8+CjxjaXJjbGUgY3g9IjIwMCIgY3k9IjEwMCIgcj0iMzAiIGZpbGw9IiNEQ0RGRTQiLz4KPHJlY3QgeD0iMTUwIiB5PSIxNDAiIHdpZHRoPSIxMDAiIGhlaWdodD0iOCIgZmlsbD0iI0RDREZFNCIvPgo8cmVjdCB4PSIxNzAiIHk9IjE2MCIgd2lkdGg9IjYwIiBoZWlnaHQ9IjgiIGZpbGw9IiNEQ0RGRTQiLz4KPHRleHQgeD0iMjAwIiB5PSIxOTAiIGZvbnQtZmFtaWx5PSJBcmlhbCwgc2Fucy1zZXJpZiIgZm9udC1zaXplPSIxNCIgZmlsbD0iIzk0QTNCOCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+5Zu+54mH5Yqg6L295aSx6LSlPC90ZXh0Pgo8L3N2Zz4K'
+
+  // 避免重复触发错误事件
+  event.target.onerror = null
 }
 
 // 组件挂载时获取数据
