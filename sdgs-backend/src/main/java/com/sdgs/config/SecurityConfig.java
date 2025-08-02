@@ -14,9 +14,6 @@ import org.springframework.security.web.header.writers.ReferrerPolicyHeaderWrite
 @EnableWebSecurity
 public class SecurityConfig {
 
-    @Autowired
-    private CustomAccessDeniedHandler customAccessDeniedHandler;
-
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
@@ -27,19 +24,10 @@ public class SecurityConfig {
                 .sessionManagement(session -> session
                         .sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 
-                // 配置授权规则
+                // 配置授权规则 - 允许所有请求方式
                 .authorizeHttpRequests(authz -> authz
-                        // 优先允许admin路径的所有HTTP方法
-                        .requestMatchers("/admin/**").permitAll()
-                        
-                        // 允许所有GET请求
-                        .requestMatchers(HttpMethod.GET, "/**").permitAll()
-                        
-                        // 允许OPTIONS请求（用于CORS预检）
-                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        
-                        // 拒绝所有其他HTTP方法（POST, PUT, DELETE, PATCH等）
-                        .anyRequest().denyAll())
+                        // 允许所有请求路径和HTTP方法
+                        .anyRequest().permitAll())
                 
                 // 配置CORS
                 .cors(cors -> cors.configurationSource(request -> {
@@ -60,10 +48,6 @@ public class SecurityConfig {
                                 .maxAgeInSeconds(31536000)
                                 .includeSubDomains(true))
                         .referrerPolicy(ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
-                
-                // 配置异常处理
-                .exceptionHandling(exceptions -> exceptions
-                        .accessDeniedHandler(customAccessDeniedHandler))
                 
                 // 禁用HTTP Basic认证
                 .httpBasic(httpBasic -> httpBasic.disable())

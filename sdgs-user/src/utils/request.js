@@ -7,7 +7,7 @@ const service = axios.create({
   timeout: 10000,
 })
 
-// 2. 请求拦截器 - 限制只允许GET请求
+// 2. 请求拦截器
 service.interceptors.request.use(
   (config) => {
     // 强制限制只允许GET请求
