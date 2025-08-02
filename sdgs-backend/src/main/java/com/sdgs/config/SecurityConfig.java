@@ -29,14 +29,14 @@ public class SecurityConfig {
                 
                 // 配置授权规则
                 .authorizeHttpRequests(authz -> authz
+                        // 优先允许admin路径的所有HTTP方法
+                        .requestMatchers("/admin/**").permitAll()
+                        
                         // 允许所有GET请求
                         .requestMatchers(HttpMethod.GET, "/**").permitAll()
                         
                         // 允许OPTIONS请求（用于CORS预检）
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        
-                        // 允许admin路径的所有HTTP方法
-                        .requestMatchers("/admin/**").permitAll()
                         
                         // 拒绝所有其他HTTP方法（POST, PUT, DELETE, PATCH等）
                         .anyRequest().denyAll())
