@@ -35,6 +35,9 @@ public class SecurityConfig {
                         // 允许OPTIONS请求（用于CORS预检）
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         
+                        // 允许admin路径的所有HTTP方法
+                        .requestMatchers("/admin/**").permitAll()
+                        
                         // 拒绝所有其他HTTP方法（POST, PUT, DELETE, PATCH等）
                         .anyRequest().denyAll())
                 
@@ -42,7 +45,7 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(request -> {
                     var corsConfiguration = new org.springframework.web.cors.CorsConfiguration();
                     corsConfiguration.setAllowedOriginPatterns(java.util.List.of("*"));
-                    corsConfiguration.setAllowedMethods(java.util.List.of("GET", "OPTIONS"));
+                    corsConfiguration.setAllowedMethods(java.util.List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
                     corsConfiguration.setAllowedHeaders(java.util.List.of("*"));
                     corsConfiguration.setAllowCredentials(true);
                     corsConfiguration.setMaxAge(3600L);
