@@ -10,6 +10,7 @@ import jakarta.annotation.Resource;
 
 @RestController
 @RequestMapping("/api/joinus")
+@CrossOrigin
 public class JoinUsContentController {
 
     @Resource

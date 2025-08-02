@@ -77,7 +77,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import axios from 'axios'
+import request from '@/utils/request'
 
 
 /** ========= 类型定义（可根据后端字段微调） ========= */
@@ -124,8 +124,7 @@ const introParagraphs = computed(() => {
 /** ========= 拉取数据 ========= */
 onMounted(async () => {
   try {
-    const { data } = await axios.get('/api/public/about-overview')
-    about.value = data.data
+    about.value = await request.get('/public/about-overview')
     console.log('API 返回数据:', about.value)
     console.log('headerTags:', headerTags.value)
     console.log('advantages:', advantages.value)

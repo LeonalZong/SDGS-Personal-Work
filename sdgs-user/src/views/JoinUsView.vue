@@ -68,7 +68,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import axios from 'axios'
+import request from '@/utils/request'
 
 const bannerImage = ref('')
 const projectTitle = ref('项目岗位信息')
@@ -106,8 +106,7 @@ const goToLink = (link) => {
 }
 
 onMounted(async () => {
-  const res = await axios.get('http://localhost:8080/api/joinus/list')
-  const data = res.data
+  const data = await request.get('/joinus/list')
 
   bannerImage.value = data.find(item => item.category === 'banner')?.imageUrl
   projectTitle.value = data.find(item => item.category === 'projectTitle')?.title || '项目岗位信息'
@@ -341,7 +340,7 @@ onMounted(async () => {
 }
 
 :deep(.el-carousel__arrow--left) {
-  left: 0px !important; 
+  left: 0px !important;
 }
 
 :deep(.el-carousel__arrow--right) {
@@ -440,7 +439,4 @@ onMounted(async () => {
     max-height: 280px;
   }
 }
-
-
-
 </style>

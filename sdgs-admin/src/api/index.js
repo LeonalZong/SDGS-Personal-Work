@@ -69,10 +69,6 @@ export function deleteImage(fileUrl) {
   return del(`/api/file/delete?fileUrl=${encodeURIComponent(fileUrl)}`)
 }
 
-//********************************************************************************
-//下面代码由Drame完成注意区分！！！
-//********************************************************************************
-
 // 获取世博会背景页面数据
 export function getExpoBackgroundData() {
   return get('/api/expo/background/data')
@@ -117,8 +113,6 @@ export function updateSummitData(id, data) {
 export function deleteSummitData(id) {
   return del(`/api/summit/delete/${id}`)
 }
-
-//********************************************************************************
 
 // === 关于我们-更多页面的API ===
 

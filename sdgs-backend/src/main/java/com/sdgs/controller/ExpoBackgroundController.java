@@ -9,6 +9,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/expo/background")
+@CrossOrigin
 public class ExpoBackgroundController {
 
     @Autowired

@@ -21,7 +21,7 @@
           <div class="block-flex">
             <div class="text-area">
               <h3 v-if="backgroundData.part1Section1Title" class="multiline-text">{{ backgroundData.part1Section1Title
-              }}</h3>
+                }}</h3>
               <h3 v-else>暂无标题</h3>
               <p v-if="backgroundData.part1Section1Content" class="multiline-text">{{
                 backgroundData.part1Section1Content }}</p>
@@ -37,7 +37,7 @@
           <div class="block-flex reverse-layout">
             <div class="text-area">
               <h3 v-if="backgroundData.part1Section2Title" class="multiline-text">{{ backgroundData.part1Section2Title
-              }}</h3>
+                }}</h3>
               <h3 v-else>暂无标题</h3>
               <p v-if="backgroundData.part1Section2Content" class="multiline-text">{{
                 backgroundData.part1Section2Content }}</p>
@@ -53,7 +53,7 @@
           <div class="block-flex">
             <div class="text-area">
               <h3 v-if="backgroundData.part1Section3Title" class="multiline-text">{{ backgroundData.part1Section3Title
-              }}</h3>
+                }}</h3>
               <h3 v-else>暂无标题</h3>
               <p v-if="backgroundData.part1Section3Content" class="multiline-text">{{
                 backgroundData.part1Section3Content }}</p>
@@ -87,7 +87,7 @@
 
 <script setup>
 import { ref, onMounted } from 'vue'
-import axios from 'axios'
+import request from '@/utils/request'
 
 // 响应式数据 - 使用更通用的命名
 const backgroundData = ref({
@@ -109,12 +109,7 @@ const backgroundData = ref({
 // 获取背景数据
 const fetchBackgroundData = async () => {
   try {
-    const response = await axios.get('/api/expo/background/data')
-    if (response.data.code === 200) {
-      backgroundData.value = response.data.data
-    } else {
-      console.error('获取数据失败:', response.data.message)
-    }
+    backgroundData.value = await request.get('/expo/background/data')
   } catch (error) {
     console.error('请求失败:', error)
   }

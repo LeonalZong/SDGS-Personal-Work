@@ -13,6 +13,7 @@ import java.util.Map; // 导入Map
 
 @RestController
 @RequestMapping("/api/about-more")
+@CrossOrigin
 @RequiredArgsConstructor
 public class AboutMoreSectionController {
 

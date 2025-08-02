@@ -116,12 +116,8 @@ const fetchForums = async () => {
 
 // 方法
 const registerMeeting = async (meeting) => {
-  try {
-    await request.post(`/forums/${meeting.id}/register`)
-    ElMessage.success(`已成功报名：${meeting.title}`)
-  } catch (error) {
-    ElMessage.error('报名失败，请稍后重试')
-  }
+  // 由于项目限制只能使用GET请求，报名功能已禁用
+  ElMessage.info(`会议报名功能已禁用（项目仅支持GET请求）：${meeting.title}`)
 }
 
 const viewDetails = (meeting) => {
