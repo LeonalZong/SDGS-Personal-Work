@@ -14,5 +14,6 @@ CREATE TABLE user_accounts (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='普通账号及对应超级账号表';
 
 -- 插入初始数据
-INSERT INTO user_accounts (account, password, super_account, super_password)
-VALUES ('Expoyoungteam', 'Teamer1029', 'ExpoyoungVicky', 'Teamer1024');
+INSERT INTO user_accounts (account, password, super_account, super_password) VALUES
+    ('Expoyoungteam', '794e3133b0430a6534514031f114f461', 'ExpoyoungVicky', '6c7bade1adf383252d0584a9045619d4');
+

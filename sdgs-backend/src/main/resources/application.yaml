@@ -27,3 +27,7 @@ aliyun:
     access-key-id: LTAI5t9d2TSnVvjL6Sk4Yjfn
     access-key-secret: kBZm6FdK1lgZNnqdGgyesgUxSxceJ4
     bucket-name: sdgs-images-shanghai
+
+jwt:
+  secret: sdgs-secret-key-2024-very-long-and-secure-key-for-jwt-signing
+  expiration: 86400  # 24小时，单位：秒

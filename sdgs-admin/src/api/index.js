@@ -32,6 +32,33 @@ export function del(url) {
   })
 }
 
+// === 用户登录相关API ===
+
+// 普通账号登录
+export function loginAPI(data) {
+  return post('/api/user/login', data)
+}
+
+// 超级账号验证
+export function validateSuperAccount(data) {
+  return post('/api/user/super/validate', data)
+}
+
+// 更新普通账号密码
+export function updateNormalPassword(data) {
+  return put('/api/user/password/normal', data)
+}
+
+// 获取所有用户列表
+export function getAllUsers() {
+  return get('/api/user/list')
+}
+
+// === 测试接口 ===
+export function testUserAPI() {
+  return get('/api/user/test')
+}
+
 // 获取最新的世博会页面信息
 export function getExpoInfo() {
   return get('/api/expo/info')
@@ -144,5 +171,10 @@ export function getAboutMoreConfig() {
 
 // 更新页面配置
 export function updateAboutMoreConfig(data) {
-  return put('/api/about-more/admin/config', data)
+  return put('/about-more/admin/config', data)
+}
+
+// 重置密码为默认值
+export function resetPassword(data) {
+  return post('/user/password/reset', data)
 }

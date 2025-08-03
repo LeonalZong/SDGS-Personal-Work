@@ -8,8 +8,8 @@
       <!-- 登录模式 -->
       <el-form v-if="!isChangePasswordMode" ref="loginFormRef" :model="loginForm" :rules="loginRules" class="login-form"
         @submit.prevent="handleLogin">
-        <el-form-item prop="username">
-          <el-input v-model="loginForm.username" placeholder="请输入账号" size="large" prefix-icon="User" clearable />
+        <el-form-item prop="account">
+          <el-input v-model="loginForm.account" placeholder="请输入账号" size="large" prefix-icon="User" clearable />
         </el-form-item>
 
         <el-form-item prop="password">
@@ -33,18 +33,18 @@
       <!-- 修改密码模式 -->
       <el-form v-else ref="changePasswordFormRef" :model="changePasswordForm" :rules="changePasswordRules"
         class="login-form" @submit.prevent="handleChangePasswordSubmit">
-        <el-form-item prop="adminUsername">
-          <el-input v-model="changePasswordForm.adminUsername" placeholder="请输入超级管理员账号" size="large"
+        <el-form-item prop="superAccount">
+          <el-input v-model="changePasswordForm.superAccount" placeholder="请输入超级管理员账号" size="large"
             prefix-icon="UserFilled" clearable />
         </el-form-item>
 
-        <el-form-item prop="adminPassword">
-          <el-input v-model="changePasswordForm.adminPassword" type="password" placeholder="请输入超级管理员密码" size="large"
+        <el-form-item prop="superPassword">
+          <el-input v-model="changePasswordForm.superPassword" type="password" placeholder="请输入超级管理员密码" size="large"
             prefix-icon="Lock" show-password clearable />
         </el-form-item>
 
-        <el-form-item prop="targetUsername">
-          <el-input v-model="changePasswordForm.targetUsername" placeholder="请输入要修改的账号" size="large" prefix-icon="User"
+        <el-form-item prop="account">
+          <el-input v-model="changePasswordForm.account" placeholder="请输入要修改的账号" size="large" prefix-icon="User"
             clearable />
         </el-form-item>
 
@@ -75,6 +75,8 @@ import { ref, reactive } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import { User, Lock, UserFilled, Key } from '@element-plus/icons-vue'
+import { setToken, setUserInfo } from '@/utils/auth'
+import { loginAPI, validateSuperAccount, updateNormalPassword } from '@/api'
 
 // 路由实例
 const router = useRouter()
@@ -87,21 +89,21 @@ const isChangePasswordMode = ref(false)
 
 // 登录表单数据
 const loginForm = reactive({
-  username: '',
+  account: '',
   password: ''
 })
 
 // 修改密码表单数据
 const changePasswordForm = reactive({
-  adminUsername: '',
-  adminPassword: '',
-  targetUsername: '',
+  superAccount: '',
+  superPassword: '',
+  account: '',
   newPassword: ''
 })
 
 // 登录表单验证规则
 const loginRules = {
-  username: [
+  account: [
     { required: true, message: '请输入账号', trigger: 'blur' },
     { min: 3, max: 20, message: '账号长度应为3-20个字符', trigger: 'blur' }
   ],
@@ -113,15 +115,15 @@ const loginRules = {
 
 // 修改密码表单验证规则
 const changePasswordRules = {
-  adminUsername: [
+  superAccount: [
     { required: true, message: '请输入超级管理员账号', trigger: 'blur' },
     { min: 3, max: 20, message: '账号长度应为3-20个字符', trigger: 'blur' }
   ],
-  adminPassword: [
+  superPassword: [
     { required: true, message: '请输入超级管理员密码', trigger: 'blur' },
     { min: 6, max: 20, message: '密码长度应为6-20个字符', trigger: 'blur' }
   ],
-  targetUsername: [
+  account: [
     { required: true, message: '请输入要修改的账号', trigger: 'blur' },
     { min: 3, max: 20, message: '账号长度应为3-20个字符', trigger: 'blur' }
   ],
@@ -141,18 +143,27 @@ const handleLogin = async () => {
 
     loading.value = true
 
-    // 这里添加实际的登录逻辑
-    // 模拟API调用
-    setTimeout(() => {
-      loading.value = false
-      ElMessage.success('登录成功！')
-      // 登录成功后跳转到首页
-      router.push('/')
-    }, 1000)
+    // 调用实际的登录API
+    const response = await loginAPI(loginForm)
 
+    if (response.code === 200) {
+      // 登录成功，设置token和用户信息
+      setToken(response.data.token)
+      setUserInfo({
+        account: response.data.account,
+        role: response.data.role
+      })
+
+      ElMessage.success('登录成功！')
+      router.push('/')
+    } else {
+      ElMessage.error(response.message || '登录失败')
+    }
   } catch (error) {
-    loading.value = false
     console.error('登录失败:', error)
+    ElMessage.error('登录失败：' + (error.message || '网络错误'))
+  } finally {
+    loading.value = false
   }
 }
 
@@ -161,9 +172,9 @@ const handleChangePassword = () => {
   isChangePasswordMode.value = true
   // 清空表单数据
   Object.assign(changePasswordForm, {
-    adminUsername: '',
-    adminPassword: '',
-    targetUsername: '',
+    superAccount: '',
+    superPassword: '',
+    account: '',
     newPassword: ''
   })
 }
@@ -178,18 +189,44 @@ const handleChangePasswordSubmit = async () => {
 
     loading.value = true
 
-    // 这里添加实际的修改密码逻辑
-    // 模拟API调用
-    setTimeout(() => {
-      loading.value = false
-      ElMessage.success('密码修改成功！')
-      // 修改成功后返回登录模式
-      backToLogin()
-    }, 1000)
+    // 第一步：验证超级账号
+    const validateResponse = await validateSuperAccount({
+      superAccount: changePasswordForm.superAccount,
+      superPassword: changePasswordForm.superPassword
+    })
+
+    if (validateResponse.code === 200) {
+      // 超级账号验证成功，保存Token
+      setToken(validateResponse.data.token)
+      setUserInfo({
+        account: validateResponse.data.account,
+        role: validateResponse.data.role
+      })
+
+      // 第二步：修改密码
+      const updateResponse = await updateNormalPassword({
+        account: changePasswordForm.account,
+        superAccount: changePasswordForm.superAccount,
+        superPassword: changePasswordForm.superPassword,
+        newPassword: changePasswordForm.newPassword
+      })
+
+      if (updateResponse.code === 200) {
+        ElMessage.success('密码修改成功！')
+        // 修改成功后返回登录模式
+        backToLogin()
+      } else {
+        ElMessage.error(updateResponse.message || '密码修改失败')
+      }
+    } else {
+      ElMessage.error(validateResponse.message || '超级账号验证失败')
+    }
 
   } catch (error) {
-    loading.value = false
     console.error('修改密码失败:', error)
+    ElMessage.error('修改密码失败：' + (error.message || '网络错误'))
+  } finally {
+    loading.value = false
   }
 }
 
@@ -198,7 +235,7 @@ const backToLogin = () => {
   isChangePasswordMode.value = false
   // 清空表单数据
   Object.assign(loginForm, {
-    username: '',
+    account: '',
     password: ''
   })
 }
